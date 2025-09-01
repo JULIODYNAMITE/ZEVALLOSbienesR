@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inmobiliaria - Zevallos Bienes Raíces</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fb;
+        }
+        .preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease-in-out;
+        }
+        .preloader-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .preloader-animation {
+            border: 6px solid #e5e7eb;
+            border-top: 6px solid #10b981;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Estilos para el botón flotante de WhatsApp */
+        .whatsapp-float-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #25D366;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+        .whatsapp-float-btn:hover {
+            transform: scale(1.1);
+        }
+        .copy-message {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #10b981;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: 1001;
+        }
+        /* Modal principal para la descripción de la propiedad */
+        .property-details-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        .property-details-content {
+            background-color: #fff;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            max-width: 900px;
+            width: 100%;
+            max-height: 90%;
+            overflow-y: auto;
+            position: relative;
+        }
+        .property-details-content::-webkit-scrollbar {
+            width: 8px;
+        }
+        .property-details-content::-webkit-scrollbar-thumb {
+            background-color: #10b981;
+            border-radius: 4px;
+        }
+        .property-details-content::-webkit-scrollbar-track {
+            background-color: #f1f1f1;
+        }
+        .property-details-content .close-button {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            color: #333;
+            font-size: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 10;
+        }
+        /* Nuevo modal para la imagen ampliada (solo la imagen) */
+        .image-zoom-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10001;
+            cursor: zoom-out;
+        }
+        .image-zoom-modal img {
+            max-width: 95%;
+            max-height: 95%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+        .image-zoom-modal .close-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        /* Estilos para la imagen en el modal de detalles, ahora solo para abrir el zoom */
+        #modal-details-image {
+            cursor: zoom-in;
+            transition: transform 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Preloader -->
+    <div id="preloader" class="preloader">
+        <div class="preloader-animation"></div>
+    </div>
+
+    <!-- Contenido Principal -->
+    <main class="min-h-screen">
+        <!-- Encabezado y Navegación -->
+        <header class="bg-white shadow-sm p-4 sticky top-0 z-50">
+            <div class="container mx-auto flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-gray-900">
+                    Zevallos Bienes Raíces
+                </h1>
+                <nav class="hidden md:flex space-x-6">
+                    <a href="#propiedades" class="text-gray-600 hover:text-green-500 transition-colors duration-200">Propiedades</a>
+                    <a href="#acerca" class="text-gray-600 hover:text-green-500 transition-colors duration-200">Acerca de Nosotros</a>
+                    <a href="#contacto" class="text-gray-600 hover:text-green-500 transition-colors duration-200">Contacto</a>
+                </nav>
+            </div>
+        </header>
+        
+        <!-- Sección Hero con imagen de fondo estática -->
+        <section class="relative w-full h-screen bg-cover bg-center" style="background-image: url('https://i.postimg.cc/6qnqwy98/clave-mano-espacio-copiar-23-2151015237-1.jpg');">
+            <!-- Capa oscura para mejorar la legibilidad del texto -->
+            <div class="absolute inset-0 bg-black opacity-50"></div>
+            
+            <div class="relative z-10 flex flex-col items-center justify-center h-full text-white text-center p-4">
+                <div class="md:w-2/3 text-center mb-8 md:mb-0">
+                    <h2 class="text-4xl md:text-5xl font-extrabold leading-tight mb-4">Encuentra el hogar de tus sueños</h2>
+                    <p class="text-lg md:text-xl font-light mb-6">
+                        Somos **Zevallos Bienes Raíces**, tu equipo de confianza. Te acompañamos en cada paso del proceso para encontrar la propiedad perfecta que se ajuste a tus necesidades y estilo de vida.
+                    </p>
+                    <a href="#propiedades" class="inline-block bg-white text-green-600 font-bold py-3 px-8 rounded-full shadow-lg hover:bg-gray-100 transition-colors duration-200">
+                        Ver Propiedades
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Nueva Sección: Acerca de Mí -->
+        <section id="acerca" class="container mx-auto py-12 px-4 md:px-8">
+            <div class="bg-white rounded-xl shadow-lg p-6 md:p-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-center text-gray-900 mb-6">Acerca de Nosotros</h2>
+                <div class="flex flex-col md:flex-row items-center md:items-start space-y-6 md:space-y-0 md:space-x-12">
+                    <div class="md:w-2/3">
+                        <p class="text-lg text-gray-600 mb-4">
+                            En **Zevallos Bienes Raíces**, nuestra pasión es ayudarte a encontrar el lugar que puedas llamar hogar. Con **más de 15 años de experiencia** en el mercado inmobiliario, hemos tenido el privilegio de guiar a cientos de familias y personas en uno de los momentos más importantes de sus vidas. Nuestro compromiso es ofrecer un servicio personalizado, transparente y eficiente, basado en un profundo conocimiento del mercado y en la empatía hacia tus necesidades.
+                        </p>
+                        <p class="text-lg text-gray-600 italic">
+                            Recordamos con especial cariño a una familia que necesitaba mudarse urgentemente debido a una situación médica. Su pequeño hijo requería vivir cerca de un hospital especializado, y el tiempo era crucial. Trabajamos día y noche, buscando incansablemente la propiedad que no solo cumpliera con los requisitos de ubicación, sino que también les ofreciera el confort y la tranquilidad que tanto necesitaban. Cuando finalmente les entregamos las llaves de su nuevo hogar, la gratitud en sus ojos nos confirmó que no solo estábamos vendiendo una casa, sino construyendo un futuro. Esa es la razón por la que amamos nuestro trabajo: ver la felicidad y la tranquilidad en nuestros clientes.
+                        </p>
+                    </div>
+                    <div class="md:w-1/3 flex-shrink-0">
+                        <img src="https://i.postimg.cc/x1Ys5gnN/marie1.jpg" alt="María del Carmen Zevallos, agente inmobiliaria" class="rounded-xl shadow-md w-full h-auto">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Propiedades -->
+        <section id="propiedades" class="container mx-auto p-4 md:p-8">
+            <h2 class="text-3xl md:text-4xl font-extrabold text-center text-gray-900 mb-8">Nuestras Propiedades Destacadas</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <!-- Tarjeta de Propiedad 1 -->
+                <div class="property-card bg-white rounded-xl shadow-lg overflow-hidden transform transition-transform duration-300 hover:scale-105 cursor-pointer"
+                    data-title="DEPARTAMENTO EN VENTA"
+                    data-location="REMAX PREMIUM - Surquillo"
+                    data-price="S/.327,000"
+                    data-image="https://i.postimg.cc/fTJbKq4H/IMG-20250830-WA0001.jpg"
+                    data-stats='[{"icon":"fas fa-bed","text":"2 dormitorios"}, {"icon":"fas fa-bath","text":"1 baño"}, {"icon":"fas fa-ruler-combined","text":"49 m²"}]'
+                    data-description="Departamento de estreno. No paga alcabala. Ascensor con ingreso directo al departamento. Incluye cocina encimera con campana extractora. Pisos SPC y enchape de porcelanato de piso a techo. Entrega en agosto de 2025.">
+                    <img src="https://i.postimg.cc/fTJbKq4H/IMG-20250830-WA0001.jpg" alt="Departamento en Surquillo" class="w-full h-64 object-cover" onerror="this.onerror=null;this.src='https://placehold.co/800x600/E8EBF0/000000?text=Imagen+no+disponible'">
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl text-gray-900 mb-0">DEPARTAMENTO EN VENTA</h3>
+                        <p class="text-sm text-gray-500 mb-2">REMAX PREMIUM - Surquillo</p>
+                        <p class="text-green-600 font-semibold text-lg mb-4">S/.327,000</p>
+                        <div class="flex items-center text-gray-600 text-sm mb-4 space-x-4">
+                            <span><i class="fas fa-bed mr-2"></i>2 dormitorios</span>
+                            <span><i class="fas fa-bath mr-2"></i>1 baño</span>
+                            <span><i class="fas fa-ruler-combined mr-2"></i>49 m²</span>
+                        </div>
+                        <p class="description-text text-gray-600 text-sm truncate">Departamento de estreno. No paga alcabala. Ascensor con ingreso directo al departamento. Incluye cocina encimera con campana extractora. Pisos SPC y enchape de porcelanato de piso a techo. Entrega en agosto de 2025.</p>
+                    </div>
+                </div>
+
+                <!-- Tarjeta de Propiedad 2 -->
+                <div class="property-card bg-white rounded-xl shadow-lg overflow-hidden transform transition-transform duration-300 hover:scale-105 cursor-pointer"
+                    data-title="DEPARTAMENTO EN VENTA"
+                    data-location="PREMIUM REMAX - Punta Negra"
+                    data-price="$64.900"
+                    data-image="https://i.postimg.cc/fTpRg7DM/IMG-20250830-WA0002.jpg"
+                    data-stats='[{"icon":"fas fa-bed","text":"3 dormitorios"}, {"icon":"fas fa-bath","text":"2 baños"}, {"icon":"fas fa-ruler-combined","text":"68 m²"}]'
+                    data-description="Cocina amoblada. Dormitorios con clósets. Con azotea (área común). Estacionamiento en venta: $8,000.">
+                    <img src="https://i.postimg.cc/fTpRg7DM/IMG-20250830-WA0002.jpg" alt="Departamento en Punta Negra" class="w-full h-64 object-cover" onerror="this.onerror=null;this.src='https://placehold.co/800x600/E8EBF0/000000?text=Imagen+no+disponible'">
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl text-gray-900 mb-0">DEPARTAMENTO EN VENTA</h3>
+                        <p class="text-sm text-gray-500 mb-2">PREMIUM REMAX - Punta Negra</p>
+                        <p class="text-green-600 font-semibold text-lg mb-4">$64.900</p>
+                        <div class="flex items-center text-gray-600 text-sm mb-4 space-x-4">
+                            <span><i class="fas fa-bed mr-2"></i>3 dormitorios</span>
+                            <span><i class="fas fa-bath mr-2"></i>2 baños</span>
+                            <span><i class="fas fa-ruler-combined mr-2"></i>68 m²</span>
+                        </div>
+                        <p class="description-text text-gray-600 text-sm truncate">Cocina amoblada. Dormitorios con clósets. Con azotea (área común). Estacionamiento en venta: $8,000.</p>
+                    </div>
+                </div>
+
+                <!-- Tarjeta de Propiedad 3 -->
+                <div class="property-card bg-white rounded-xl shadow-lg overflow-hidden transform transition-transform duration-300 hover:scale-105 cursor-pointer"
+                    data-title="DEPARTAMENTO EN ALQUILER"
+                    data-location="Miraflores"
+                    data-price="$960"
+                    data-image="https://i.postimg.cc/43TrS3R5/departamento-miraflores.jpg"
+                    data-stats='[{"icon":"fas fa-bed","text":"2 dormitorios"}, {"icon":"fas fa-bath","text":"2 baños"}, {"icon":"fas fa-ruler-combined","text":"92m²"}]'
+                    data-description="Amoblado y equipado con línea blanca y menaje. Ideal para ejecutivos o profesionales EXTRANJEROS. Vigilancia 24 X 7. No se permiten mascotas. Con estacionamiento. Contrato mínimo de 1 año.">
+                    <img src="https://i.postimg.cc/43TrS3R5/departamento-miraflores.jpg" alt="Departamento en Miraflores" class="w-full h-64 object-cover" onerror="this.onerror=null;this.src='https://placehold.co/800x600/E8EBF0/000000?text=Imagen+no+disponible'">
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl text-gray-900 mb-0">DEPARTAMENTO EN ALQUILER</h3>
+                        <p class="text-sm text-gray-500 mb-2">Miraflores</p>
+                        <p class="text-green-600 font-semibold text-lg mb-4">$960</p>
+                        <div class="flex items-center text-gray-600 text-sm mb-4 space-x-4">
+                            <span><i class="fas fa-bed mr-2"></i>2 dormitorios</span>
+                            <span><i class="fas fa-bath mr-2"></i>2 baños</span>
+                            <span><i class="fas fa-ruler-combined mr-2"></i>92m²</span>
+                        </div>
+                        <p class="description-text text-gray-600 text-sm truncate">Amoblado y equipado con línea blanca y menaje. Ideal para ejecutivos o profesionales EXTRANJEROS. Vigilancia 24 X 7. No se permiten mascotas. Con estacionamiento. Contrato mínimo de 1 año.</p>
+                    </div>
+                </div>
+
+                <!-- Tarjeta de Propiedad 4 -->
+                <div class="property-card bg-white rounded-xl shadow-lg overflow-hidden transform transition-transform duration-300 hover:scale-105 cursor-pointer"
+                    data-title="CASA EN VENTA"
+                    data-location="REMAX PREMIUM - San Isidro"
+                    data-price="$960,000"
+                    data-image="https://i.postimg.cc/DZCfhG2F/casa-san-isidro.jpg"
+                    data-stats='[{"icon":"fas fa-ruler-combined","text":"533 m²"}, {"icon":"fas fa-expand","text":"Área construida: 363 m²"}]'
+                    data-description="Altura cuadra 12 de Av. Guardia Civil, a 1 cuadra de Av. del Parque Sur. Parámetros: 7 pisos. + 2 estacionamientos por departamento. Ideal para proyecto multifamiliar. Con piscina, jardín y doble sala. Documentación saneada. Precio negociable.">
+                    <img src="https://i.postimg.cc/DZCfhG2F/casa-san-isidro.jpg" alt="Casa en San Isidro" class="w-full h-64 object-cover" onerror="this.onerror=null;this.src='https://placehold.co/800x600/E8EBF0/000000?text=Imagen+no+disponible'">
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl text-gray-900 mb-0">CASA EN VENTA</h3>
+                        <p class="text-sm text-gray-500 mb-2">REMAX PREMIUM - San Isidro</p>
+                        <p class="text-green-600 font-semibold text-lg mb-4">$960,000</p>
+                        <div class="flex items-center text-gray-600 text-sm mb-4 space-x-4">
+                            <span><i class="fas fa-ruler-combined mr-2"></i>533 m²</span>
+                            <span><i class="fas fa-expand mr-2"></i>Área construida: 363 m²</span>
+                        </div>
+                        <p class="description-text text-gray-600 text-sm truncate">Altura cuadra 12 de Av. Guardia Civil, a 1 cuadra de Av. del Parque Sur. Parámetros: 7 pisos. + 2 estacionamientos por departamento. Ideal para proyecto multifamiliar. Con piscina, jardín y doble sala. Documentación saneada. Precio negociable.</p>
+                    </div>
+                </div>
+
+                <!-- Tarjeta de Propiedad 5 -->
+                <div class="property-card bg-white rounded-xl shadow-lg overflow-hidden transform transition-transform duration-300 hover:scale-105 cursor-pointer"
+                    data-title="TERRENO EN VENTA"
+                    data-location="Pachacamac"
+                    data-price="$68,900"
+                    data-image="https://i.postimg.cc/mrKfyS2P/terrano-pachacamac.jpg"
+                    data-stats='[{"icon":"fas fa-ruler-combined","text":"164 m² (8 m x 20,5 m)"}]'
+                    data-description="Zona tranquila de Pachacámac. En la misma cuadra del Parque de la Vida Saludable (con áreas deportivas e instalaciones). Cerca del Parque del Niño Pachacamino y del Skatepark de Pachacámac. A pocas cuadras de la Plaza de Armas. Documentación totalmente saneada.">
+                    <img src="https://i.postimg.cc/mrKfyS2P/terrano-pachacamac.jpg" alt="Terreno en Pachacamac" class="w-full h-64 object-cover" onerror="this.onerror=null;this.src='https://placehold.co/800x600/E8EBF0/000000?text=Imagen+no+disponible'">
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl text-gray-900 mb-2">TERRENO EN VENTA</h3>
+                        <p class="text-sm text-gray-500 mb-2">Pachacamac</p>
+                        <p class="text-green-600 font-semibold text-lg mb-4">$68,900</p>
+                        <div class="flex items-center text-gray-600 text-sm mb-4">
+                            <span class="mr-4"><i class="fas fa-ruler-combined mr-2"></i>164 m² (8 m x 20,5 m)</span>
+                        </div>
+                        <p class="description-text text-gray-600 text-sm truncate">Zona tranquila de Pachacámac. En la misma cuadra del Parque de la Vida Saludable (con áreas deportivas e instalaciones). Cerca del Parque del Niño Pachacamino y del Skatepark de Pachacámac. A pocas cuadras de la Plaza de Armas. Documentación totalmente saneada.</p>
+                    </div>
+                </div>
+
+                <!-- Tarjeta de Propiedad 6 -->
+                <div class="property-card bg-white rounded-xl shadow-lg overflow-hidden transform transition-transform duration-300 hover:scale-105 cursor-pointer"
+                    data-title="DEPARTAMENTO EN ALQUILER"
+                    data-location="REMAX PREMIUM - Santa Beatriz"
+                    data-price="S/. 2000"
+                    data-image="https://i.postimg.cc/52jRKFrL/departamento-santa-beatriz.jpg"
+                    data-stats='[{"icon":"fas fa-ruler-combined","text":"65 m²"}, {"icon":"fas fa-bed","text":"2 dormitorios"}, {"icon":"fas fa-bath","text":"2 baños completos"}]'
+                    data-description="De estreno, en piso 11 con vista panorámica. El edificio cuenta con conexión a gas natural Cálidda, seguridad 24/7 y se aceptan mascotas. No tiene estacionamiento, pero existe la opción de alquiler en el mismo edificio. Salida a vista verde.">
+                    <img src="https://i.postimg.cc/52jRKFrL/departamento-santa-beatriz.jpg" alt="Departamento en Santa Beatriz" class="w-full h-64 object-cover" onerror="this.onerror=null;this.src='https://placehold.co/800x600/E8EBF0/000000?text=Imagen+no+disponible'">
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl text-gray-900 mb-0">DEPARTAMENTO EN ALQUILER</h3>
+                        <p class="text-sm text-gray-500 mb-2">REMAX PREMIUM - Santa Beatriz</p>
+                        <p class="text-green-600 font-semibold text-lg mb-4">S/. 2000</p>
+                        <div class="flex items-center text-gray-600 text-sm mb-4 space-x-4">
+                            <span><i class="fas fa-ruler-combined mr-2"></i>65 m²</span>
+                            <span><i class="fas fa-bed mr-2"></i>2 dormitorios</span>
+                            <span><i class="fas fa-bath mr-2"></i>2 baños completos</span>
+                        </div>
+                        <p class="description-text text-gray-600 text-sm truncate">De estreno, en piso 11 con vista panorámica. El edificio cuenta con conexión a gas natural Cálidda, seguridad 24/7 y se aceptan mascotas. No tiene estacionamiento, pero existe la opción de alquiler en el mismo edificio. Salida a vista verde.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Contacto -->
+        <section id="contacto" class="bg-white py-12 px-4 md:px-8 mt-12 rounded-t-3xl shadow-lg">
+            <div class="container mx-auto text-center">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">Contáctanos</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto mb-8">
+                    Estamos aquí para ayudarte a encontrar la propiedad de tus sueños. No dudes en contactarnos para programar una visita o para cualquier consulta. Haz clic en el número para copiarlo y pegarlo en WhatsApp: <span id="contact-number" class="text-green-600 font-semibold cursor-pointer hover:underline">+51 901203251</span>.
+                </p>
+                <div class="flex flex-col md:flex-row justify-center space-y-4 md:space-y-0 md:space-x-4">
+                    <!-- Enlace de WhatsApp principal con mensaje predefinido -->
+                    <a id="contact-whatsapp-link" target="_blank" class="whatsapp-link inline-block bg-green-500 text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-green-600 transition-colors duration-200">
+                        Contactar por WhatsApp
+                    </a>
+                    <a href="mailto:mariadelcarmen.sanchez.z@gmail.com" class="inline-block bg-gray-500 text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-gray-600 transition-colors duration-200">
+                        Enviar un Correo
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pie de Página -->
+        <footer class="bg-gray-800 text-white py-8 mt-auto">
+            <div class="container mx-auto text-center text-sm text-gray-400">
+                <p>&copy; 2025 Zevallos Bienes Raíces. Todos los derechos reservados.</p>
+                <div class="mt-4 flex justify-center space-x-4">
+                    <a href="#" class="hover:text-white transition-colors duration-200"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="hover:text-white transition-colors duration-200"><i class="fab fa-instagram"></i></a>
+                    <!-- Icono de WhatsApp en el pie de página con mensaje predefinido -->
+                    <a id="footer-whatsapp-link" target="_blank" class="whatsapp-link hover:text-white transition-colors duration-200"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+        </footer>
+    </main>
+    
+    <!-- Mensaje de Copiado -->
+    <div id="copy-message" class="copy-message">
+        Número copiado!
+    </div>
+
+    <!-- Modal de descripción de la propiedad -->
+    <div id="property-details-modal" class="property-details-modal">
+        <div class="property-details-content">
+            <span id="close-details-modal-btn" class="close-button">&times;</span>
+            <div class="flex flex-col md:flex-row gap-6">
+                <div class="md:w-1/2">
+                    <img id="modal-details-image" src="" alt="Imagen de la propiedad" class="w-full h-auto rounded-lg shadow-md mb-4 cursor-pointer">
+                    <div class="flex flex-wrap items-center text-gray-600 text-base space-x-4 mb-4" id="modal-details-stats">
+                        <!-- Las estadísticas se llenarán aquí dinámicamente -->
+                    </div>
+                </div>
+                <div class="md:w-1/2 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-2xl text-gray-900 mb-0" id="modal-details-title"></h3>
+                        <p class="text-base text-gray-500 mb-2" id="modal-details-location"></p>
+                        <p class="text-green-600 font-semibold text-2xl mb-4" id="modal-details-price"></p>
+                        <p class="text-gray-700 text-lg" id="modal-details-description"></p>
+                    </div>
+                    <div class="mt-4">
+                        <a id="modal-whatsapp-link" target="_blank" class="whatsapp-link mt-4 inline-block w-full text-center bg-green-500 text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-green-600 transition-colors duration-200">
+                            Contactar por WhatsApp
+                        </a>
+                        <button id="copy-whatsapp-message-btn" class="mt-2 inline-block w-full text-center bg-gray-300 text-gray-800 font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-gray-400 transition-colors duration-200">
+                            Copiar Mensaje
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nuevo modal para la imagen ampliada -->
+    <div id="image-zoom-modal" class="image-zoom-modal">
+        <span id="close-zoom-modal-btn" class="close-button">&times;</span>
+        <img id="zoomed-image" src="" alt="Imagen ampliada">
+    </div>
+    
+    <!-- Botón Flotante de WhatsApp -->
+    <a id="float-whatsapp-link" target="_blank" class="whatsapp-link whatsapp-float-btn" aria-label="Contactar por WhatsApp">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const preloader = document.getElementById('preloader');
+            window.addEventListener('load', () => {
+                preloader.classList.add('preloader-hidden');
+            });
+            setTimeout(() => {
+                preloader.classList.add('preloader-hidden');
+            }, 3000);
+
+            // Funcionalidad de copiar número de teléfono
+            const contactNumber = document.getElementById('contact-number');
+            const copyMessage = document.getElementById('copy-message');
+
+            contactNumber.addEventListener('click', () => {
+                const numberToCopy = contactNumber.textContent.trim();
+                navigator.clipboard.writeText(numberToCopy).then(() => {
+                    copyMessage.textContent = '¡Número copiado!';
+                    copyMessage.style.opacity = 1;
+                    setTimeout(() => {
+                        copyMessage.style.opacity = 0;
+                    }, 2000);
+                }).catch(err => {
+                    console.error('No se pudo copiar el número: ', err);
+                });
+            });
+            
+            // Funcionalidad del modal de descripción de la propiedad
+            const propertyCards = document.querySelectorAll('.property-card');
+            const detailsModal = document.getElementById('property-details-modal');
+            const closeDetailsModalBtn = document.getElementById('close-details-modal-btn');
+            const modalDetailsTitle = document.getElementById('modal-details-title');
+            const modalDetailsLocation = document.getElementById('modal-details-location');
+            const modalDetailsPrice = document.getElementById('modal-details-price');
+            const modalDetailsDescription = document.getElementById('modal-details-description');
+            const modalDetailsImage = document.getElementById('modal-details-image');
+            const modalDetailsStats = document.getElementById('modal-details-stats');
+            const copyWhatsappMessageBtn = document.getElementById('copy-whatsapp-message-btn');
+            
+            const allWhatsappLinks = document.querySelectorAll('.whatsapp-link');
+            const baseWhatsappUrl = 'https://wa.me/51901203251';
+            const defaultMessage = 'Hola, me gustaría saber más sobre una de las propiedades que vi en tu página. ¡Gracias!';
+            let currentMessage = defaultMessage;
+
+            // Función para actualizar los enlaces de WhatsApp con un mensaje específico
+            function updateWhatsappLinks(message) {
+                currentMessage = message;
+                const encodedMessage = encodeURIComponent(message);
+                allWhatsappLinks.forEach(link => {
+                    link.href = `${baseWhatsappUrl}?text=${encodedMessage}`;
+                });
+            }
+
+            // Establece el mensaje predefinido por defecto al cargar la página
+            updateWhatsappLinks(defaultMessage);
+
+            function openDetailsModal(card) {
+                const title = card.dataset.title;
+                const location = card.dataset.location;
+                const price = card.dataset.price;
+                const description = card.dataset.description;
+                const imageUrl = card.dataset.image;
+                const stats = JSON.parse(card.dataset.stats);
+
+                modalDetailsTitle.textContent = title;
+                modalDetailsLocation.textContent = location;
+                modalDetailsPrice.textContent = price;
+                modalDetailsDescription.textContent = description;
+                modalDetailsImage.src = imageUrl;
+                
+                modalDetailsStats.innerHTML = '';
+                stats.forEach(stat => {
+                    const span = document.createElement('span');
+                    span.className = 'mr-4';
+                    span.innerHTML = `<i class="${stat.icon} mr-2"></i>${stat.text}`;
+                    modalDetailsStats.appendChild(span);
+                });
+
+                detailsModal.style.display = 'flex';
+                
+                // Actualiza los enlaces de WhatsApp con un mensaje personalizado para la propiedad
+                const propertyMessage = `Hola, me gustaría más información sobre la propiedad "${title}" ubicada en ${location}. Gracias.`;
+                updateWhatsappLinks(propertyMessage);
+            }
+
+            propertyCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    openDetailsModal(card);
+                });
+            });
+
+            closeDetailsModalBtn.addEventListener('click', () => {
+                detailsModal.style.display = 'none';
+                // Restablece los enlaces al mensaje por defecto al cerrar el modal
+                updateWhatsappLinks(defaultMessage);
+            });
+
+            detailsModal.addEventListener('click', (e) => {
+                // Cerrar modal si se hace clic fuera de su contenido
+                if (e.target === detailsModal) {
+                    detailsModal.style.display = 'none';
+                    updateWhatsappLinks(defaultMessage);
+                }
+            });
+            
+            // Funcionalidad del botón de copiar mensaje de WhatsApp
+            copyWhatsappMessageBtn.addEventListener('click', () => {
+                navigator.clipboard.writeText(currentMessage).then(() => {
+                    copyMessage.textContent = '¡Mensaje copiado! Ahora pégalo en el chat de WhatsApp.';
+                    copyMessage.style.opacity = 1;
+                    setTimeout(() => {
+                        copyMessage.style.opacity = 0;
+                        copyMessage.textContent = 'Número copiado!'; // Reset to original text
+                    }, 5000);
+                    // Open WhatsApp in a new tab after a brief delay
+                    setTimeout(() => {
+                        window.open(baseWhatsappUrl, '_blank');
+                    }, 500);
+                }).catch(err => {
+                    console.error('No se pudo copiar el mensaje: ', err);
+                });
+            });
+
+            // Funcionalidad del nuevo modal de zoom de imagen
+            const imageZoomModal = document.getElementById('image-zoom-modal');
+            const zoomedImage = document.getElementById('zoomed-image');
+            const closeZoomModalBtn = document.getElementById('close-zoom-modal-btn');
+
+            modalDetailsImage.addEventListener('click', () => {
+                zoomedImage.src = modalDetailsImage.src;
+                imageZoomModal.style.display = 'flex';
+            });
+
+            closeZoomModalBtn.addEventListener('click', () => {
+                imageZoomModal.style.display = 'none';
+            });
+            
+            imageZoomModal.addEventListener('click', (e) => {
+                if (e.target === imageZoomModal) {
+                    imageZoomModal.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
